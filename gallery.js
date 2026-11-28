@@ -73,7 +73,7 @@
     for (var i = 0; i < N; i++) order.push(i);
     if (N > 1) order.push(0);
 
-    order.forEach(function (itemIndex) {
+    order.forEach(function (itemIndex, slideIndex) {
       var item = items[itemIndex];
 
       var slide = document.createElement('div');
@@ -94,7 +94,9 @@
       mv.setAttribute('interaction-prompt', 'none');
       mv.setAttribute('camera-orbit', baseTheta(item) + 'deg ' + BASE_PHI + 'deg auto');
       mv.setAttribute('min-field-of-view', '18deg');
-      mv.setAttribute('loading', 'lazy');
+      // 首尾各两件优先加载：循环跳转时不会出现空白的加载框
+      var isEdge = (slideIndex <= 1 || slideIndex >= order.length - 2);
+      mv.setAttribute('loading', isEdge ? 'eager' : 'lazy');
       mv.setAttribute('reveal', 'auto');
 
       // 载入瞬间把镜头钉死，避免从默认角度转过来
@@ -163,6 +165,8 @@
 
   function updateCenter(keepCurrent) {
     if (!slides.length) return;
+    updateClasses();
+
     var railRect = railEl.getBoundingClientRect();
     var mid = railRect.left + railRect.width / 2;
     var best = 0;
@@ -171,15 +175,25 @@
     slides.forEach(function (s, i) {
       var d = Math.abs(centerOf(s) - mid);
       if (d < bestD) { bestD = d; best = i; }
-      var w = s.getBoundingClientRect().width;
-      s.classList.toggle('is-near', d > w * 0.45 && d < w * 1.6);
-      s.classList.toggle('is-center', d <= w * 0.45);
     });
 
     current = keepCurrent ? current : best;
     queueTilt();
 
     if (!keepCurrent) wrapIfNeeded();
+  }
+
+  // 滚动过程中实时更新放大/变暗状态，和整体位移同时发生
+  function updateClasses() {
+    if (!slides.length) return;
+    var railRect = railEl.getBoundingClientRect();
+    var mid = railRect.left + railRect.width / 2;
+    slides.forEach(function (s) {
+      var w = s.getBoundingClientRect().width;
+      var d = Math.abs(centerOf(s) - mid);
+      s.classList.toggle('is-near', d > w * 0.45 && d < w * 1.6);
+      s.classList.toggle('is-center', d <= w * 0.45);
+    });
   }
 
   /* ---------------- 无限循环：滚到首尾克隆时悄悄跳到真身 ---------------- */
@@ -223,7 +237,15 @@
   });
 
   var scrollTimer = null;
+  var scrollRaf = null;
   railEl.addEventListener('scroll', function () {
+    // 每一帧都更新放大/变暗，跟位移同步
+    if (!scrollRaf) {
+      scrollRaf = requestAnimationFrame(function () {
+        scrollRaf = null;
+        updateClasses();
+      });
+    }
     if (scrollTimer) clearTimeout(scrollTimer);
     scrollTimer = setTimeout(function () { updateCenter(); }, 110);
   }, { passive: true });
@@ -288,6 +310,7 @@
       modalViewer.setAttribute('shadow-intensity', '0.35');
       modalViewer.setAttribute('interaction-prompt', 'none');
       modalViewer.setAttribute('min-field-of-view', '14deg');
+      modalViewer.setAttribute('field-of-view', '32deg');   // 比默认 45° 近 1.4 倍
       modalViewer.addEventListener('load', function () {
         // 载入后先钉死镜头，再显形——彻底避免从背面转过来
         if (typeof modalViewer.jumpCameraToGoal === 'function') modalViewer.jumpCameraToGoal();

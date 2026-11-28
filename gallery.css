@@ -15,6 +15,7 @@
   --kai:   "KaiTi", "STKaiti", "Kaiti SC", "SimSun", serif;
   --song:  "Songti SC", "STSong", "SimSun", serif;
   --latin: Georgia, "Times New Roman", serif;
+  --sans:  "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Source Han Sans SC", system-ui, sans-serif;
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 
@@ -86,11 +87,13 @@ body::after {
   letter-spacing: 0.18em;
 }
 .mark-sub {
+  font-family: var(--sans);
   font-size: 11.5px;
   letter-spacing: 0.3em;
   color: var(--muted);
 }
 .hint {
+  font-family: var(--sans);
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -139,7 +142,7 @@ main {
   letter-spacing: 0.2em;
 }
 .section-head span {
-  font-family: var(--latin);
+  font-family: var(--sans);
   font-size: 11px;
   letter-spacing: 0.28em;
   color: var(--faint);
@@ -174,10 +177,10 @@ main {
   border: none;
   padding: 0;
   cursor: none;
-  opacity: 0.72;                /* 更远：暗 28% */
+  opacity: 0.66;                /* 更远：暗 34% */
   transition: opacity 0.5s var(--ease);
 }
-.slide.is-near { opacity: 0.85; } /* 相邻：暗 15% */
+.slide.is-near { opacity: 0.8; }  /* 相邻：暗 20% */
 .slide.is-center { opacity: 1; }
 
 .model {
@@ -185,7 +188,7 @@ main {
   width: 100%;
   aspect-ratio: 1 / 1;
   overflow: hidden;             /* 裁掉模型自带的画框 */
-  transition: transform 0.55s var(--ease);
+  transition: transform 0.45s var(--ease);
   transform: scale(1);
 }
 .slide.is-center .model { transform: scale(1.07); }  /* 居中放大 7% */
@@ -228,12 +231,14 @@ main {
 }
 .slide.is-center .slide-cap { opacity: 1; }
 .cap-no {
-  font-family: var(--latin);
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
   font-size: 10.5px;
   letter-spacing: 0.24em;
   color: var(--faint);
 }
 .cap-name {
+  font-family: var(--sans);
   font-size: 13.5px;
   letter-spacing: 0.12em;
   color: var(--ink-dim);
@@ -258,6 +263,7 @@ main {
   color: #f0e8d8;
 }
 .arch-meta {
+  font-family: var(--sans);
   margin: 9px 0 0;
   display: flex;
   flex-wrap: wrap;
@@ -305,6 +311,7 @@ main {
 .modal-stage model-viewer::part(default-progress-bar) { display: none; }
 
 .modal-cap {
+  font-family: var(--sans);
   margin: 0;
   display: flex;
   align-items: baseline;
@@ -315,7 +322,8 @@ main {
   color: var(--ink-dim);
 }
 .modal-cap span:first-child {
-  font-family: var(--latin);
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
   font-size: 10px;
   color: var(--faint);
 }
