@@ -10,7 +10,6 @@
 
   var railEl = document.getElementById('rail');
   var dust = document.getElementById('dust');
-  var countEl = document.getElementById('count');
   var modal = document.getElementById('modal');
   var modalStage = document.getElementById('modalStage');
   var modalNo = document.getElementById('modalNo');
@@ -65,7 +64,6 @@
     slides = [];
     viewers = [];
     bases = [];
-    if (countEl) countEl.textContent = N ? String(N).padStart(2, '0') : '00';
 
     // 顺序：最后一件（前置克隆）→ 全部 → 第一件（后置克隆）
     var order = [];
@@ -75,6 +73,9 @@
 
     order.forEach(function (itemIndex, slideIndex) {
       var item = items[itemIndex];
+      var isFirstClone = (slideIndex === 0);
+      var isLastClone = (slideIndex === order.length - 1);
+      var isClone = isFirstClone || isLastClone;
 
       var slide = document.createElement('div');
       slide.className = 'slide';
@@ -83,28 +84,41 @@
       var model = document.createElement('div');
       model.className = 'model';
 
-      var mv = document.createElement('model-viewer');
-      mv.setAttribute('alt', item.name || ('浮雕 ' + (itemIndex + 1)));
-      mv.setAttribute('src', item.src);
-      mv.setAttribute('environment-image', 'neutral');
-      mv.setAttribute('tone-mapping', 'neutral');
-      mv.setAttribute('exposure', '1.0');
-      mv.setAttribute('shadow-intensity', '0.4');
-      mv.setAttribute('shadow-softness', '1');
-      mv.setAttribute('interaction-prompt', 'none');
-      mv.setAttribute('camera-orbit', baseTheta(item) + 'deg ' + BASE_PHI + 'deg auto');
-      mv.setAttribute('min-field-of-view', '18deg');
-      // 首尾各两件优先加载：循环跳转时不会出现空白的加载框
-      var isEdge = (slideIndex <= 1 || slideIndex >= order.length - 2);
-      mv.setAttribute('loading', isEdge ? 'eager' : 'lazy');
-      mv.setAttribute('reveal', 'auto');
+      var mv = null;
 
-      // 载入瞬间把镜头钉死，避免从默认角度转过来
-      mv.addEventListener('load', function () {
-        if (typeof mv.jumpCameraToGoal === 'function') mv.jumpCameraToGoal();
-      });
+      if (isClone) {
+        // 循环位用预渲染的静态图：瞬间出现，不可能有空白帧
+        var img = document.createElement('img');
+        img.className = 'clone-img';
+        img.src = isFirstClone ? 'clone-last.png' : 'clone-first.png';
+        img.alt = item.name || '';
+        model.appendChild(img);
+      } else {
+        mv = document.createElement('model-viewer');
+        mv.setAttribute('alt', item.name || ('浮雕 ' + (itemIndex + 1)));
+        mv.setAttribute('src', item.src);
+        mv.setAttribute('environment-image', 'neutral');
+        mv.setAttribute('tone-mapping', 'neutral');
+        mv.setAttribute('exposure', '1.0');
+        mv.setAttribute('shadow-intensity', '0.4');
+        mv.setAttribute('shadow-softness', '1');
+        mv.setAttribute('interaction-prompt', 'none');
+        mv.setAttribute('camera-orbit', baseTheta(item) + 'deg ' + BASE_PHI + 'deg auto');
+        mv.setAttribute('min-field-of-view', '18deg');
+        if (item.zoom) {
+          mv.setAttribute('field-of-view', (45 / item.zoom).toFixed(1) + 'deg');
+        }
+        // 首尾真身优先加载，循环跳转时不会出现空白框
+        var isEdge = (slideIndex <= 1 || slideIndex >= order.length - 2);
+        mv.setAttribute('loading', isEdge ? 'eager' : 'lazy');
+        mv.setAttribute('reveal', 'auto');
 
-      model.appendChild(mv);
+        mv.addEventListener('load', function () {
+          if (typeof mv.jumpCameraToGoal === 'function') mv.jumpCameraToGoal();
+        });
+
+        model.appendChild(mv);
+      }
 
       var cap = document.createElement('div');
       cap.className = 'slide-cap';
@@ -188,10 +202,18 @@
     if (!slides.length) return;
     var railRect = railEl.getBoundingClientRect();
     var mid = railRect.left + railRect.width / 2;
-    slides.forEach(function (s) {
+    slides.forEach(function (s, i) {
       var w = s.getBoundingClientRect().width;
       var d = Math.abs(centerOf(s) - mid);
-      s.classList.toggle('is-near', d > w * 0.45 && d < w * 1.6);
+      var t = Math.max(0, Math.min(1, (d - w * 0.45) / (w * 1.0)));
+      if (viewers[i]) {
+        // 中心 1.05，远离到 0.60，配合烛光看得出明暗层次
+        viewers[i].setAttribute('exposure', (1.05 - 0.45 * t).toFixed(3));
+      } else {
+        // 循环位的静态图没有 3D 曝光，用滤镜保持一致
+        var im = s.querySelector('.clone-img');
+        if (im) im.style.filter = 'brightness(' + (0.62 + 0.43 * (1 - t)).toFixed(3) + ')';
+      }
       s.classList.toggle('is-center', d <= w * 0.45);
     });
   }
@@ -204,13 +226,18 @@
     else if (current === N + 1) target = 1; // 后置克隆 → 第一件真身
     if (target < 0) return;
 
-    var prev = railEl.style.scrollBehavior;
+    var prevBehavior = railEl.style.scrollBehavior;
+    var prevSnap = railEl.style.scrollSnapType;
     railEl.style.scrollBehavior = 'auto';
+    railEl.style.scrollSnapType = 'none';        // 关掉吸附，防止回弹跳闪
     var railRect = railEl.getBoundingClientRect();
     var delta = centerOf(slides[target]) - (railRect.left + railRect.width / 2);
     railEl.scrollLeft = railEl.scrollLeft + delta;
     current = target;
-    railEl.style.scrollBehavior = prev || '';
+    requestAnimationFrame(function () {
+      railEl.style.scrollBehavior = prevBehavior || '';
+      railEl.style.scrollSnapType = prevSnap || '';
+    });
   }
 
   /* ---------------- 滚轮（恢复原来的手感：一次一格） ---------------- */
@@ -233,7 +260,6 @@
     }
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); go(current + 1); }
     if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(current - 1); }
-    if (e.key === 'l' || e.key === 'L') document.body.classList.toggle('is-lit');
   });
 
   var scrollTimer = null;
@@ -310,7 +336,7 @@
       modalViewer.setAttribute('shadow-intensity', '0.35');
       modalViewer.setAttribute('interaction-prompt', 'none');
       modalViewer.setAttribute('min-field-of-view', '14deg');
-      modalViewer.setAttribute('field-of-view', '32deg');   // 比默认 45° 近 1.4 倍
+      modalViewer.setAttribute('field-of-view', '25deg');   // 大约默认的 1.8 倍大
       modalViewer.addEventListener('load', function () {
         // 载入后先钉死镜头，再显形——彻底避免从背面转过来
         if (typeof modalViewer.jumpCameraToGoal === 'function') modalViewer.jumpCameraToGoal();

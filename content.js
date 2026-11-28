@@ -6,7 +6,7 @@
 
 window.SITE = {
 
-  title: '樓語',
+  title: '樓語檔案館',
   titleEn: 'Echoes of the Arcades',
   lead: '骑楼的装饰不在整栋楼上，而在这些巴掌大的地方：卷草、缠枝、叶片、缠枝纹。八件浮雕从三座骑楼的门廊、女儿墙和窗楣上取下，放在暗房里，等你用一支蜡烛把它们一盏一盏照亮。',
   sectionTitle: '浮雕细部',
@@ -18,11 +18,11 @@ window.SITE = {
      src 是模型文件名，name / note 会显示在卡片和放大页 */
   items: [
     {
-      no: '01', name: '卷草浮雕', src: 'relief-1.glb', flip: 180,
+      no: '01', name: '卷草浮雕', src: 'relief-1.glb', flip: 180, zoom: 1.12,
       note: '门廊檐下的卷草，向两侧延展，收口处收成一个涡。'
     },
     {
-      no: '02', name: '装饰浮雕', src: 'relief-2.glb', flip: 180,
+      no: '02', name: '装饰浮雕', src: 'relief-2.glb', flip: 180, zoom: 1.12,
       note: '窗楣上方的对称装饰，左右各一，中间留白。'
     },
     {
@@ -30,7 +30,7 @@ window.SITE = {
       note: '缠枝纹，枝蔓相互穿插，是骑楼女儿墙最常见的做法。'
     },
     {
-      no: '04', name: '叶片浮雕', src: 'relief-4.glb',
+      no: '04', name: '叶片浮雕', src: 'relief-4.glb', zoom: 1.12,
       note: '单片叶片，边缘翻卷，背后有浅浅的底衬。'
     },
     {
