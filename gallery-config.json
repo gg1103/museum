@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "note": "樓語檔案館 · 骑楼浮雕数字档案",
+  "exhibition": {
+    "title": "樓語檔案館",
+    "logoLine1": "樓語",
+    "logoLine2": "ARCHIVE",
+    "topCenterLeft": "騎樓 · 浮雕細部",
+    "topCenterRight": "數字檔案 · 貳零貳六",
+    "aboutText": "关于",
+    "hintDesktop": "拖动 · 滚轮 · ← → 浏览　—　点击卡片放大",
+    "hintMobile": "滑动浏览　—　点击卡片放大"
+  },
+  "order": [
+    "relief-01",
+    "relief-02",
+    "relief-03",
+    "relief-04",
+    "relief-05",
+    "relief-06",
+    "relief-07",
+    "relief-08"
+  ],
+  "carousel": {
+    "cardHeightVH": 0.44,
+    "cardHeightMin": 220,
+    "cardHeightMax": 520,
+    "cardHeightMobileVH": 0.34,
+    "gapRatio": 0.3,
+    "perspective": 1600,
+    "depth": 230,
+    "dimStrength": 0.62,
+    "dragThreshold": 8,
+    "wheelSpeed": 1
+  },
+  "lightbox": {
+    "maxHeightVH": 0.78,
+    "maxWidthVW": 0.88,
+    "openDuration": 420,
+    "switchDuration": 220,
+    "swipeThreshold": 46,
+    "swipeDominance": 1.4
+  },
+  "fx": {
+    "particleCount": 30,
+    "titleFadeMs": 260,
+    "candleVideo": "candle-sconce-loop.mp4"
+  }
+}
