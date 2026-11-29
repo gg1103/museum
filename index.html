@@ -30,17 +30,18 @@
   }
   header > * { pointer-events: auto; }
   .carousel-brand {
-    position: absolute; top: clamp(16px, 2.2vh, 26px); left: clamp(12px, 1.2vw, 26px);
-    display: flex; align-items: center; gap: clamp(7px, 0.6vw, 11px);
-    width: clamp(144px, 10vw, 190px); pointer-events: none;
+    position: absolute; top: clamp(16px, 2.2vh, 26px); left: clamp(14px, 1.4vw, 30px);
+    display: flex; align-items: center;
+    width: auto; pointer-events: none;
   }
   .carousel-brand__emblem {
-    display: block; flex: 0 0 auto; width: clamp(46px, 3.2vw, 64px); height: auto;
+    display: none;
   }
   .carousel-brand__name {
-    display: flex; flex: 1 1 auto; flex-direction: column; align-items: center;
-    color: #fff; font: 400 clamp(10.5px, 0.78vw, 16px)/1.04 Arial, Helvetica, sans-serif;
-    letter-spacing: 0.025em; white-space: nowrap; text-transform: uppercase;
+    display: flex; flex: 0 0 auto; flex-direction: row; align-items: baseline;
+    color: #fff;
+    font: 500 clamp(19px, 1.55vw, 26px)/1 "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Source Han Sans SC", sans-serif;
+    letter-spacing: 0.22em; white-space: nowrap; text-transform: none;
   }
   .carousel-editorial-labels {
     position: fixed; top: clamp(46px, 5.1vh, 59px); left: 50%; z-index: 31;
@@ -220,8 +221,8 @@
   }
   @media (max-width: 640px) {
     .candle-zone { transform: translateX(-50%) scale(0.72); transform-origin: top center; }
-    .carousel-brand { top: max(18px, env(safe-area-inset-top)); left: 16px; width: 136px; }
-    .carousel-brand__emblem { width: 44px; }
+    .carousel-brand { top: max(18px, env(safe-area-inset-top)); left: 16px; width: auto; }
+    .carousel-brand__name { font-size: 17px; letter-spacing: 0.18em; }
     .about { top: max(24px, env(safe-area-inset-top)); right: 16px; gap: 12px; font-size: 11px; }
     .carousel-menu-icon { gap: 4px; width: 22px; }
     #particles { top: 9%; width: 92vw; height: 58dvh; }
@@ -245,7 +246,6 @@
 
 <header>
   <div class="carousel-brand" role="img" aria-label="LOU YU ARCHIVE">
-    <img class="carousel-brand__emblem" src="card-back-logo.svg" alt="" aria-hidden="true">
     <span class="carousel-brand__name" aria-hidden="true">
       <span id="logoL1"></span><span id="logoL2"></span>
     </span>
