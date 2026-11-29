@@ -36,7 +36,7 @@
   "lightbox": {
     "maxHeightVH": 0.62,
     "maxWidthVW": 0.7,
-    "openDuration": 420,
+    "openDuration": 300,
     "switchDuration": 220,
     "swipeThreshold": 46,
     "swipeDominance": 1.4
