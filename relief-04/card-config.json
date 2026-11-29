@@ -3,10 +3,10 @@
   "card": "relief-04",
   "note": "楼语档案馆 · 骑楼浮雕",
   "assets": {
-    "albedo": "card-original.webp",
-    "normal": "card-normal.webp",
-    "roughness": "card-roughness.webp",
-    "height": "card-height.webp"
+    "albedo": "card-original-v2.webp",
+    "normal": "card-normal-v2.webp",
+    "roughness": "card-roughness-v2.webp",
+    "height": "card-height-v2.webp"
   },
   "lighting": {
     "lightColor": [
