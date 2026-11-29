@@ -31,7 +31,7 @@
     "depth": 230,
     "dimStrength": 0.62,
     "dragThreshold": 8,
-    "wheelSpeed": 1.15
+    "wheelSpeed": 2.2
   },
   "lightbox": {
     "maxHeightVH": 0.62,

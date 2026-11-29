@@ -40,8 +40,16 @@
   .carousel-brand__name {
     display: flex; flex: 0 0 auto; flex-direction: row; align-items: baseline;
     color: #fff;
-    font: 500 clamp(19px, 1.55vw, 26px)/1 "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Source Han Sans SC", sans-serif;
-    letter-spacing: 0.22em; white-space: nowrap; text-transform: none;
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+    font-size: clamp(19px, 1.55vw, 26px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.22em;
+    white-space: nowrap;
+    text-transform: none;
+  }
+  #logoL1, #logoL2 {
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
   }
   .carousel-editorial-labels {
     position: fixed; top: clamp(46px, 5.1vh, 59px); left: 50%; z-index: 31;
@@ -768,7 +776,7 @@ function createCardRenderer(canvas, cfg, images) {
       vel = 0; snapTarget = null; motionPhase = "idle";
       return;
     }
-    const deltaCam = clamp(pixels * 1.2 * C.wheelSpeed, -motionStep() * 0.32, motionStep() * 0.32);
+    const deltaCam = clamp(pixels * 1.2 * C.wheelSpeed, -motionStep() * 0.58, motionStep() * 0.58);
     const elapsedSeconds = Math.min(0.05, Math.max(8, now - lastWheelT) / 1000);
     cam += deltaCam;
     vel = sampleMotionVelocity(vel, deltaCam, elapsedSeconds);
@@ -1045,7 +1053,7 @@ function createCardRenderer(canvas, cfg, images) {
           lastWheelT = -1e9;
         }
         if (motionPhase === "coast") {
-          vel *= Math.exp(-10 * dtSeconds);
+          vel *= Math.exp(-14 * dtSeconds);
           cam += vel * dtSeconds;
           if (Math.abs(vel) < motionStep() * 0.55) {
             snapTarget = snapTarget === null ? nearestTrackPosition(cam) : snapTarget;
@@ -1057,7 +1065,7 @@ function createCardRenderer(canvas, cfg, images) {
             cam = snapTarget; vel = 0; snapTarget = null; motionPhase = "idle";
           } else {
             const d = wrapDelta(snapTarget - cam);
-            const acceleration = d * 72 - vel * 17;
+            const acceleration = d * 140 - vel * 24;
             vel += acceleration * dtSeconds;
             cam += vel * dtSeconds;
             if (Math.abs(d) < 0.08 && Math.abs(vel) < 0.08) {
