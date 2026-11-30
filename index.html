@@ -6,6 +6,7 @@
 <title>广西骑楼数字博物馆</title>
 <meta name="description" content="骑楼数字档案 · 三维模型与浮雕细部">
 <link rel="icon" href="favicon.png">
+<script type="module" src="./model-viewer.min.js"></script>
 <meta property="og:title" content="广西骑楼数字博物馆">
 <meta property="og:image" content="og.png">
 <style>
@@ -155,6 +156,21 @@
   .disc::before { inset: 9% 7%; border-color: rgba(210, 226, 240, 0.13); }
   .disc::after  { inset: 20% 16%; border-color: rgba(210, 226, 240, 0.09); }
 
+  /* 前景 3D 模型 */
+  #front3d {
+    position: absolute; left: 0; top: 0;
+    width: 360px; height: 420px;
+    margin-left: -180px; margin-top: -420px;
+    transform-origin: 50% 100%;
+    display: none;
+    background: transparent;
+    --poster-color: transparent;
+    outline: none;
+    z-index: 55;
+    filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.6));
+  }
+  #front3d.on { display: block; }
+
   /* 环形排列 */
   .ring { position: absolute; inset: 0; }
 
@@ -262,6 +278,17 @@
   <div class="stage" id="stage">
     <div class="disc"></div>
     <div class="ring" id="ring"></div>
+    <model-viewer id="front3d" alt="" camera-controls disable-zoom
+      interaction-prompt="none"
+      min-camera-orbit="75deg 67deg auto"
+      max-camera-orbit="105deg 97deg auto"
+      camera-orbit="90deg 82deg 100%"
+      field-of-view="30deg"
+      environment-image="neutral"
+      tone-mapping="neutral"
+      exposure="1.05"
+      shadow-intensity="1"
+      shadow-softness="1"></model-viewer>
   </div>
 
   <div class="caption">
@@ -289,10 +316,10 @@
 
   /* ---------------- 圆盘上的骑楼 ---------------- */
   var ITEMS = [
-    { name: "骑楼一", img: "qilou-1.webp" },
-    { name: "骑楼二", img: "qilou-2.webp" },
+    { name: "骑楼一", img: "qilou-1.webp", glb: "qilou-1.glb" },
+    { name: "骑楼二", img: "qilou-2.webp", glb: "qilou-2.glb" },
     { name: "待补", empty: true },
-    { name: "骑楼三", img: "qilou-3.webp" },
+    { name: "骑楼三", img: "qilou-3.webp", glb: "qilou-3f.glb" },
     { name: "待补", empty: true }
   ];
 
@@ -363,7 +390,24 @@
       el.style.filter = blur ? "blur(" + blur.toFixed(1) + "px)" : "none";
       el.style.zIndex = String(60 - Math.round(depth * 10));
       el.classList.toggle("is-front", depth < 0.01);
+      var card = el.querySelector(".card");
+      if (card) card.style.opacity = "";
     });
+
+    /* 前景换成真 3D 模型 */
+    var f3 = document.getElementById("front3d");
+    var cur = ITEMS[active];
+    if (f3) {
+      if (cur.glb) {
+        if (f3.getAttribute("src") !== cur.glb) f3.setAttribute("src", cur.glb);
+        f3.style.transform = "translate(" + cx.toFixed(1) + "px," + (cy + RY).toFixed(1) + "px) scale(0.9)";
+        f3.classList.add("on");
+        var frontCard = nodes[active].querySelector(".card");
+        if (frontCard) frontCard.style.opacity = "0";
+      } else {
+        f3.classList.remove("on");
+      }
+    }
 
     if (capTitle) capTitle.textContent = ITEMS[active].empty ? "待补" : ITEMS[active].name;
   }
@@ -405,6 +449,22 @@
     el.addEventListener("pointercancel", end);
     el.addEventListener("pointerleave", end);
   }
+
+  /* 点击 3D 模型进入浮雕页（拖动旋转时不触发） */
+  (function bind3dClick() {
+    var f3 = document.getElementById("front3d");
+    if (!f3) return;
+    var sx = 0, sy = 0, moved = false;
+    f3.addEventListener("pointerdown", function (e) {
+      sx = e.clientX; sy = e.clientY; moved = false;
+    }, { passive: true });
+    f3.addEventListener("pointermove", function (e) {
+      if (Math.abs(e.clientX - sx) > 6 || Math.abs(e.clientY - sy) > 6) moved = true;
+    }, { passive: true });
+    f3.addEventListener("pointerup", function () {
+      if (!moved) enter();
+    });
+  })();
 
   function move(dir) {
     active = (active + dir + N) % N;
