@@ -155,7 +155,30 @@
     cursor: grab; touch-action: pan-y;
   }
   #stage.grabbing { cursor: grabbing; }
-  #lightbox.on { cursor: url(cursor-candle-only.png) 30 34, auto; }
+  #lightbox.on { cursor: none; }
+  /* 24 帧雪碧图光标：纯 CSS 播放，不占 WebGL、不跑 JS 循环 */
+  #lbCursor {
+    position: fixed; left: 0; top: 0;
+    width: 62px; height: 127px;
+    margin-left: -30px; margin-top: -34px;
+    pointer-events: none;
+    z-index: 60;
+    display: none;
+    background-image: url(cursor-candle-frames.png);
+    background-repeat: no-repeat;
+    background-size: 1488px 127px;
+    animation: candle-frames 1.15s steps(24) infinite;
+    will-change: transform;
+  }
+  #lightbox.on #lbCursor.is-ready { display: block; }
+  #lbCursor.is-hidden { display: none !important; }
+  @keyframes candle-frames {
+    from { background-position: 0 0; }
+    to   { background-position: -1488px 0; }
+  }
+  @media (max-width: 700px) {
+    #lbCursor { display: none !important; }
+  }
   #lightbox.on .lb-btn { cursor: pointer; }
   #strip { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
   .gcard {
@@ -295,6 +318,7 @@
   <button class="lb-btn" id="lbClose" aria-label="Close card">✕</button>
   <div id="lbTitle"><div class="t" id="lbTitleText"></div><div class="m"></div></div>
   <div id="lbNotice" hidden></div>
+  <div id="lbCursor" aria-hidden="true"></div>
 </div>
 
 <script>
@@ -934,6 +958,7 @@ function createCardRenderer(canvas, cfg, images) {
     const finish = () => {
       lb.classList.remove("on");
       lb.setAttribute("aria-hidden", "true");
+      if (lbCursorEl) lbCursorEl.classList.remove("is-ready");
       stage.inert = false;
       lbOpen = false; lbIdx = -1; anim = null;
       const focusTarget = lastFocusedElement;
@@ -1014,6 +1039,23 @@ function createCardRenderer(canvas, cfg, images) {
     renderer.mouse.v = clamp(1 - (e.clientY - r.top) / r.height, m.uvMin, m.uvMax);
     renderer.lastPointerT = performance.now();
   }
+
+  /* 雪碧图光标：跟随指针（transform 走合成层，不触发重排） */
+  const lbCursorEl = document.getElementById("lbCursor");
+  function lb_moveCursor(e) {
+    if (!lbCursorEl || !lbOpen) return;
+    if (e.target && e.target.closest && e.target.closest(".lb-btn")) {
+      lbCursorEl.classList.add("is-hidden");
+      return;
+    }
+    lbCursorEl.classList.remove("is-hidden");
+    lbCursorEl.style.transform =
+      "translate3d(" + e.clientX + "px," + e.clientY + "px,0)";
+    lbCursorEl.classList.add("is-ready");
+  }
+  lb.addEventListener("pointermove", lb_moveCursor, { passive: true });
+  lb.addEventListener("pointerdown", lb_moveCursor, { passive: true });
+
   lb.addEventListener("pointermove", e => { if (lbOpen && !anim) lbLightFromEvent(e); });
   lbCard.addEventListener("pointerdown", e => {
     lbPointer = { down: true, x0: e.clientX, y0: e.clientY };
