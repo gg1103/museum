@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>樓語檔案館</title>
+<title>广西骑楼数字博物馆</title>
 <meta name="description" content="骑楼数字档案 · 三维模型与浮雕细部">
 <link rel="icon" href="favicon.png">
-<meta property="og:title" content="樓語檔案館">
+<meta property="og:title" content="广西骑楼数字博物馆">
 <meta property="og:image" content="og.png">
 <script type="module" src="./model-viewer.min.js"></script>
 <style>
-  :root { color-scheme: dark; --ink: #efe8d8; --dim: rgba(244, 239, 229, 0.55); }
+  :root { color-scheme: dark; --ink: #efe8d8; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; }
   body {
@@ -21,9 +21,9 @@
       radial-gradient(circle at 50% 78%, rgba(58, 44, 26, 0.18), transparent 46%),
       #020302;
     color: var(--ink);
-    font-family: "Didot", "Bodoni MT", "Times New Roman", serif;
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
     user-select: none; -webkit-user-select: none;
-    transition: opacity 0.55s ease;
+    transition: opacity 0.28s ease;
   }
   body.leaving { opacity: 0; }
 
@@ -35,14 +35,14 @@
   .brand {
     position: absolute; top: clamp(16px, 2.2vh, 26px); left: clamp(14px, 1.4vw, 30px);
     color: #fff;
-    font-family: "Snell Roundhand", "Apple Chancery", "Segoe Script", "Brush Script MT", cursive;
-    font-size: clamp(19px, 1.55vw, 26px); line-height: 1.1;
+    font-size: clamp(16px, 1.32vw, 22px); line-height: 1.1;
+    font-weight: 500;
     letter-spacing: 0.22em; white-space: nowrap;
   }
   .about {
     position: absolute; top: clamp(20px, 2.6vh, 30px); right: clamp(20px, 2.4vw, 40px);
     color: rgba(244, 239, 229, 0.68);
-    font: 400 clamp(12px, 0.9vw, 15px)/1 Arial, Helvetica, sans-serif;
+    font: 400 clamp(12px, 0.9vw, 15px)/1 "PingFang SC", "Microsoft YaHei", sans-serif;
     letter-spacing: 0.16em;
   }
 
@@ -66,11 +66,12 @@
     filter: blur(64px);
     animation: breathe 5.088s ease-in-out infinite;
   }
-  .candle-video {
+  .lantern-sconce {
     position: relative; width: 100%; height: 100%; object-fit: contain; display: block;
-    mix-blend-mode: screen;
-    -webkit-mask-image: radial-gradient(ellipse 70% 64% at 50% 43%, #000 52%, rgba(0,0,0,0.86) 68%, transparent 100%);
-    mask-image: radial-gradient(ellipse 70% 64% at 50% 43%, #000 52%, rgba(0,0,0,0.86) 68%, transparent 100%);
+    opacity: 0.92;
+    -webkit-mask-image: radial-gradient(ellipse 72% 66% at 50% 44%, #000 58%, rgba(0,0,0,0.9) 74%, transparent 100%);
+    mask-image: radial-gradient(ellipse 72% 66% at 50% 44%, #000 58%, rgba(0,0,0,0.9) 74%, transparent 100%);
+    filter: drop-shadow(0 0 26px rgba(214, 146, 62, 0.28));
   }
   @keyframes breathe {
     0%, 100% { opacity: 0.72; transform: translate3d(-2px,1px,0) scale(0.98); }
@@ -98,7 +99,6 @@
     --poster-color: transparent;
     background: transparent;
   }
-  /* 地面光斑，把模型“放”在暗场里 */
   .pool {
     position: absolute; left: 50%; bottom: -2%;
     width: 62%; height: 90px; transform: translateX(-50%);
@@ -106,17 +106,15 @@
     filter: blur(14px); pointer-events: none; z-index: -1;
   }
 
-  .caption {
-    display: flex; flex-direction: column; align-items: center; gap: 7px;
-    text-align: center;
-  }
+  .caption { display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; }
   .caption .t {
     font-size: clamp(15px, 1.1vw, 19px);
+    font-weight: 500;
     letter-spacing: 0.34em; color: #e4dcc9;
   }
   .caption .m {
-    font: 400 clamp(9px, 0.68vw, 11px)/1 Arial, Helvetica, sans-serif;
-    letter-spacing: 0.3em; color: #7d7668; text-transform: uppercase;
+    font: 400 clamp(9px, 0.68vw, 11px)/1 "PingFang SC", "Microsoft YaHei", sans-serif;
+    letter-spacing: 0.3em; color: #7d7668;
   }
 
   .enter {
@@ -126,7 +124,7 @@
     background: rgba(20, 17, 13, 0.42);
     color: rgba(240, 224, 196, 0.9);
     text-decoration: none;
-    font: 400 clamp(11px, 0.8vw, 13px)/1 Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font: 500 clamp(11px, 0.8vw, 13px)/1 "PingFang SC", "Microsoft YaHei", sans-serif;
     letter-spacing: 0.22em;
     border-radius: 2px;
     transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
@@ -144,19 +142,22 @@
   footer {
     position: fixed; inset: auto 0 0 0; z-index: 31;
     display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 12px;
     padding: 0 clamp(14px, 1.6vw, 34px) clamp(14px, 2.2vh, 26px);
-    color: rgba(244, 239, 229, 0.4);
-    font: 400 clamp(9px, 0.7vw, 11px)/1.5 Arial, Helvetica, sans-serif;
+    color: rgba(244, 239, 229, 0.42);
+    font: 400 clamp(9px, 0.7vw, 11px)/1.6 "PingFang SC", "Microsoft YaHei", sans-serif;
     letter-spacing: 0.18em;
     pointer-events: none;
   }
+  footer .c { text-align: center; color: rgba(244, 239, 229, 0.6); letter-spacing: 0.26em; }
   footer .r { text-align: right; }
 
   @media (max-width: 700px) {
     .stage { width: 92vw; height: 40vh; }
     .candle-zone { transform: translateX(-50%) scale(0.66); transform-origin: top center; }
     .about { font-size: 11px; }
-    footer { font-size: 9px; }
+    footer { font-size: 8.5px; letter-spacing: 0.1em; }
+    footer .c { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     .candle-ambient { animation: none; }
@@ -167,16 +168,13 @@
 <body>
 
 <header>
-  <div class="brand">樓語檔案館</div>
-  <div class="about">關於</div>
+  <div class="brand">楼语档案馆</div>
+  <div class="about">关于</div>
 </header>
 
 <div class="candle-zone">
   <span class="candle-ambient"></span>
-  <video class="candle-video" autoplay muted loop playsinline preload="metadata"
-         poster="candle-sconce-poster.png" disablepictureinpicture>
-    <source src="candle-sconce-loop.mp4" type="video/mp4">
-  </video>
+  <img class="lantern-sconce" src="lantern-sconce.png" alt="" aria-hidden="true">
 </div>
 
 <main>
@@ -201,18 +199,19 @@
   </div>
 
   <div class="caption">
-    <div class="t">騎樓 · 三維模型</div>
-    <div class="m">CLICK THE MODEL TO ENTER</div>
+    <div class="t">骑楼 · 三维模型</div>
+    <div class="m">点击模型进入浮雕档案</div>
   </div>
 
   <a class="enter" id="enterBtn" href="relief.html">
-    <span>進入浮雕檔案</span><span class="arrow">→</span>
+    <span>进入浮雕档案</span><span class="arrow">→</span>
   </a>
 </main>
 
 <footer>
-  <div class="l">廣西藝術學院　藝術管理</div>
-  <div class="r">指導教師 · 李鸿捷<br>貳零貳六</div>
+  <div class="l">广西艺术学院　艺术管理</div>
+  <div class="c">广西骑楼数字博物馆</div>
+  <div class="r">指导教师 · 李鸿捷<br>2026</div>
 </footer>
 
 <script>
@@ -220,18 +219,18 @@
   var body = document.body;
   var leaving = false;
 
+  // 淡出 + 立即跳转：0.28s 过渡只负责视觉，不再人为等待
   function enter(e) {
     if (e) e.preventDefault();
     if (leaving) return;
     leaving = true;
     body.classList.add("leaving");
-    window.setTimeout(function () { window.location.href = "relief.html"; }, 420);
+    window.setTimeout(function () { window.location.href = "relief.html"; }, 120);
   }
 
   var model = document.getElementById("qilou");
   var btn = document.getElementById("enterBtn");
 
-  // 点击长方体进入浮雕档案
   if (model) {
     model.addEventListener("click", enter);
     model.addEventListener("keydown", function (e) {
@@ -242,6 +241,28 @@
     model.setAttribute("aria-label", "进入浮雕档案");
   }
   if (btn) btn.addEventListener("click", enter);
+
+  // 预取次级页，减少点击后的白屏时间
+  function prefetch(href, as) {
+    var l = document.createElement("link");
+    l.rel = "prefetch";
+    l.href = href;
+    if (as) l.as = as;
+    document.head.appendChild(l);
+  }
+  function warm() {
+    prefetch("relief.html");
+    prefetch("gallery-config.json");
+    prefetch("relief-01/card-config.json");
+    prefetch("relief-01/card-original-v2.webp");
+    prefetch("relief-02/card-original-v2.webp");
+    prefetch("cursor-lantern-frames.png");
+  }
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(warm, { timeout: 2500 });
+  } else {
+    window.setTimeout(warm, 1200);
+  }
 })();
 </script>
 

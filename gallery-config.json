@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "note": "樓語檔案館 · 骑楼浮雕数字档案",
+  "note": "楼语档案馆 · 骑楼浮雕数字档案",
   "exhibition": {
-    "title": "樓語檔案館",
-    "logoLine1": "樓語檔案",
+    "title": "楼语档案馆",
+    "logoLine1": "楼语档案",
     "logoLine2": "",
-    "topCenterLeft": "騎樓 · 浮雕細部",
-    "topCenterRight": "數字檔案 · 貳零貳六",
+    "topCenterLeft": "骑楼 · 浮雕细部",
+    "topCenterRight": "数字档案 · 贰零贰六",
     "aboutText": "关于",
     "hintDesktop": "拖动 · 滚轮 · ← → 浏览　—　点击卡片放大",
     "hintMobile": "滑动浏览　—　点击卡片放大"
