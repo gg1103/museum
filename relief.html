@@ -32,11 +32,12 @@
   .carousel-brand {
     position: absolute; top: clamp(16px, 2.2vh, 26px); left: clamp(14px, 1.4vw, 30px);
     display: flex; align-items: center;
-    width: auto; pointer-events: none;
+    width: auto; pointer-events: auto; text-decoration: none; cursor: pointer;
   }
   .carousel-brand__emblem {
     display: none;
   }
+  .carousel-brand:hover .carousel-brand__name { color: #ffd9a0; }
   .carousel-brand__name {
     display: flex; flex: 0 0 auto; flex-direction: row; align-items: baseline;
     color: #fff;
@@ -187,13 +188,6 @@
     #lbCursor { display: none !important; }
   }
   #lightbox.on .lb-btn { cursor: pointer; }
-  .back-home {
-    position: fixed; left: clamp(14px, 1.4vw, 30px); top: clamp(50px, 6.2vh, 64px);
-    z-index: 32; color: rgba(244, 239, 229, 0.55); text-decoration: none;
-    font: 400 clamp(10px, 0.72vw, 12px)/1 Arial, Helvetica, sans-serif;
-    letter-spacing: 0.18em; transition: color 0.2s ease;
-  }
-  .back-home:hover { color: rgba(255, 216, 160, 0.95); }
   #strip { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
   .gcard {
     position: absolute; left: 0; top: 0;
@@ -291,16 +285,15 @@
 <div id="particles"></div>
 
 <header>
-  <div class="carousel-brand" role="img" aria-label="LOU YU ARCHIVE">
-    <span class="carousel-brand__name" aria-hidden="true">
+  <a class="carousel-brand" href="index.html" aria-label="返回骑楼模型">
+    <span class="carousel-brand__name">
       <span id="logoL1"></span><span id="logoL2"></span>
     </span>
-  </div>
+  </a>
   <div class="about">
     <span class="about-label" id="aboutText"></span>
     <span class="carousel-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
   </div>
-  <a class="back-home" href="index.html">← 骑楼模型</a>
 </header>
 
 <div class="carousel-editorial-labels" aria-hidden="true">
