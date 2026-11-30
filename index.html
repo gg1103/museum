@@ -299,9 +299,9 @@
   var ITEMS = [
     { name: "骑楼一", glb: "qilou-1.glb" },
     { name: "骑楼二", glb: "qilou-2.glb" },
-    { name: "待补", empty: true },
+    { name: "骑楼四", glb: "qilou-4.glb" },
     { name: "骑楼三", glb: "qilou-3f.glb" },
-    { name: "待补", empty: true }
+    { name: "骑楼五", glb: "qilou-5.glb" }
   ];
 
   var ring = document.getElementById("ring");
@@ -336,10 +336,10 @@
       mv.setAttribute("camera-orbit", DEFAULT_ORBIT);
       mv.setAttribute("min-camera-orbit", "70deg 62deg auto");
       mv.setAttribute("max-camera-orbit", "110deg 102deg auto");
-      mv.setAttribute("src", it.glb);
 
       el.appendChild(mv);
       el._mv = mv;
+      el._glb = it.glb;
 
       var lb = document.createElement("span");
       lb.className = "label";
@@ -410,6 +410,10 @@
       el.classList.toggle("is-front", depth < 0.01);
 
       if (el._mv) {
+        // 只有靠近前景的两座才立刻加载，其余稍后空闲时加载
+        if (depth <= 1 && !el._mv.getAttribute("src")) {
+          el._mv.setAttribute("src", el._glb);
+        }
         if (depth < 0.01) {
           el._mv.setAttribute("camera-controls", "");
           el._mv.style.pointerEvents = "auto";
@@ -445,6 +449,19 @@
 
   window.addEventListener("resize", layout);
   layout();
+
+  /* 空闲时按顺序补载剩下的模型，避免首屏一次拉 27 MB */
+  (function lazyRest() {
+    var queue = nodes.filter(function (el) { return el._mv && !el._mv.getAttribute("src"); });
+    if (!queue.length) return;
+    var timer = window.setTimeout(step, 1200);
+    function step() {
+      var el = queue.shift();
+      if (!el) return;
+      if (!el._mv.getAttribute("src")) el._mv.setAttribute("src", el._glb);
+      timer = window.setTimeout(step, 900);
+    }
+  })();
 
   /* ---------------- 漂浮光点 ---------------- */
   (function makeParticles() {
