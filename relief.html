@@ -32,12 +32,11 @@
   .carousel-brand {
     position: absolute; top: clamp(16px, 2.2vh, 26px); left: clamp(14px, 1.4vw, 30px);
     display: flex; align-items: center;
-    width: auto; pointer-events: auto; text-decoration: none; cursor: pointer;
+    width: auto; pointer-events: none;
   }
   .carousel-brand__emblem {
     display: none;
   }
-  .carousel-brand:hover .carousel-brand__name { color: #ffd9a0; }
   .carousel-brand__name {
     display: flex; flex: 0 0 auto; flex-direction: row; align-items: baseline;
     color: #fff;
@@ -51,6 +50,25 @@
   }
   #logoL1, #logoL2 {
     font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+  }
+  .exit-btn {
+    position: fixed; left: clamp(14px, 1.4vw, 30px); top: clamp(50px, 6.4vh, 66px);
+    z-index: 33; display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 13px 5px;
+    border: 1px solid rgba(196, 160, 104, 0.34);
+    border-radius: 2px;
+    background: rgba(20, 17, 13, 0.42);
+    color: rgba(240, 224, 196, 0.86);
+    text-decoration: none;
+    font: 500 clamp(10px, 0.72vw, 12px)/1 "PingFang SC", "Microsoft YaHei", sans-serif;
+    letter-spacing: 0.24em;
+    transition: border-color 0.22s ease, background 0.22s ease, color 0.22s ease;
+  }
+  .exit-btn:hover, .exit-btn:focus-visible {
+    border-color: rgba(255, 206, 140, 0.72);
+    background: rgba(46, 33, 18, 0.66);
+    color: #fff3de;
+    outline: none;
   }
   .carousel-editorial-labels {
     position: fixed; top: clamp(46px, 5.1vh, 59px); left: 50%; z-index: 31;
@@ -285,11 +303,12 @@
 <div id="particles"></div>
 
 <header>
-  <a class="carousel-brand" href="index.html" aria-label="返回骑楼模型">
-    <span class="carousel-brand__name">
+  <div class="carousel-brand" role="img" aria-label="LOU YU ARCHIVE">
+    <span class="carousel-brand__name" aria-hidden="true">
       <span id="logoL1"></span><span id="logoL2"></span>
     </span>
-  </a>
+  </div>
+  <a class="exit-btn" href="index.html">退出</a>
   <div class="about">
     <span class="about-label" id="aboutText"></span>
     <span class="carousel-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
