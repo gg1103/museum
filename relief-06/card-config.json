@@ -56,7 +56,7 @@
     "baseOpacity": 0.5
   },
   "render": {
-    "maxDPR": 1.5
+    "maxDPR": 1.0
   },
   "title": "浮雕花纹",
   "year": "2026",

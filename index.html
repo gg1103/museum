@@ -23,9 +23,7 @@
     color: var(--ink);
     font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
     user-select: none; -webkit-user-select: none;
-    transition: opacity 0.28s ease;
   }
-  body.leaving { opacity: 0; }
 
   /* ---------- 顶部 ---------- */
   header {
@@ -46,7 +44,7 @@
     letter-spacing: 0.16em;
   }
 
-  /* ---------- 烛台 ---------- */
+  /* ---------- 煤油灯 ---------- */
   .candle-zone {
     position: fixed; top: 0; left: 50%; transform: translateX(-50%);
     width: 210px; height: 210px; z-index: 7; pointer-events: none;
@@ -95,7 +93,7 @@
     width: 100%; height: 100%;
     display: block;
     outline: none;
-    cursor: pointer;
+    cursor: default;
     --poster-color: transparent;
     background: transparent;
   }
@@ -105,6 +103,47 @@
     background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(214, 150, 74, 0.16), rgba(150, 96, 40, 0.05) 55%, transparent 78%);
     filter: blur(14px); pointer-events: none; z-index: -1;
   }
+
+  /* 长方体横向中轴线上的黄色区域：1cm 高 */
+  .enter-band {
+    position: absolute; left: 2%; right: 2%; top: 50%;
+    height: 1cm;
+    transform: translateY(-50%);
+    z-index: 5;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    border: 0;
+    border-top: 1px solid rgba(240, 198, 118, 0.3);
+    border-bottom: 1px solid rgba(240, 198, 118, 0.3);
+    background: linear-gradient(180deg,
+      rgba(230, 176, 74, 0) 0%,
+      rgba(230, 176, 74, 0.13) 20%,
+      rgba(244, 200, 112, 0.20) 50%,
+      rgba(230, 176, 74, 0.13) 80%,
+      rgba(230, 176, 74, 0) 100%);
+    color: rgba(255, 231, 186, 0);
+    cursor: pointer;
+    font: 500 clamp(10px, 0.8vw, 13px)/1 "PingFang SC", "Microsoft YaHei", sans-serif;
+    letter-spacing: 0.34em;
+    transition: background 0.22s ease, border-color 0.22s ease,
+                color 0.22s ease, box-shadow 0.22s ease;
+    -webkit-appearance: none; appearance: none;
+  }
+  .enter-band:hover,
+  .enter-band:focus-visible {
+    outline: none;
+    border-top-color: rgba(255, 214, 140, 0.85);
+    border-bottom-color: rgba(255, 214, 140, 0.85);
+    background: linear-gradient(180deg,
+      rgba(236, 184, 84, 0.05) 0%,
+      rgba(238, 190, 96, 0.30) 20%,
+      rgba(255, 214, 132, 0.46) 50%,
+      rgba(238, 190, 96, 0.30) 80%,
+      rgba(236, 184, 84, 0.05) 100%);
+    color: rgba(255, 240, 212, 0.98);
+    box-shadow: 0 0 34px rgba(240, 180, 80, 0.35);
+  }
+  .enter-band .arrow { transition: transform 0.22s ease; }
+  .enter-band:hover .arrow { transform: translateX(4px); }
 
   .caption { display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; }
   .caption .t {
@@ -117,27 +156,6 @@
     letter-spacing: 0.3em; color: #7d7668;
   }
 
-  .enter {
-    display: inline-flex; align-items: center; gap: 10px;
-    padding: 11px 26px 10px;
-    border: 1px solid rgba(196, 160, 104, 0.34);
-    background: rgba(20, 17, 13, 0.42);
-    color: rgba(240, 224, 196, 0.9);
-    text-decoration: none;
-    font: 500 clamp(11px, 0.8vw, 13px)/1 "PingFang SC", "Microsoft YaHei", sans-serif;
-    letter-spacing: 0.22em;
-    border-radius: 2px;
-    transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
-  }
-  .enter:hover, .enter:focus-visible {
-    border-color: rgba(255, 206, 140, 0.72);
-    background: rgba(46, 33, 18, 0.62);
-    color: #fff3de;
-    outline: none;
-  }
-  .enter .arrow { transition: transform 0.25s ease; }
-  .enter:hover .arrow { transform: translateX(3px); }
-
   /* ---------- 页脚 ---------- */
   footer {
     position: fixed; inset: auto 0 0 0; z-index: 31;
@@ -149,19 +167,26 @@
     letter-spacing: 0.18em;
     pointer-events: none;
   }
-  footer .c { text-align: center; color: rgba(244, 239, 229, 0.6); letter-spacing: 0.26em; }
+  footer .c {
+    text-align: center;
+    font-size: clamp(14px, 1.15vw, 19px);
+    font-weight: 500;
+    letter-spacing: 0.34em;
+    line-height: 1.2;
+    color: rgba(244, 239, 229, 0.78);
+  }
   footer .r { text-align: right; }
 
   @media (max-width: 700px) {
     .stage { width: 92vw; height: 40vh; }
     .candle-zone { transform: translateX(-50%) scale(0.66); transform-origin: top center; }
     .about { font-size: 11px; }
+    .enter-band { font-size: 9px; letter-spacing: 0.2em; }
     footer { font-size: 8.5px; letter-spacing: 0.1em; }
     footer .c { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     .candle-ambient { animation: none; }
-    body { transition: none; }
   }
 </style>
 </head>
@@ -174,7 +199,7 @@
 
 <div class="candle-zone">
   <span class="candle-ambient"></span>
-  <img class="lantern-sconce" src="lantern-sconce.png" alt="" aria-hidden="true">
+  <img class="lantern-sconce" src="lantern-sconce.webp" alt="" aria-hidden="true" onerror="this.style.display='none'">
 </div>
 
 <main>
@@ -196,16 +221,16 @@
       shadow-softness="1"
       interaction-prompt="none">
     </model-viewer>
+
+    <button class="enter-band" id="enterBand" type="button" aria-label="进入浮雕档案">
+      <span>进入浮雕档案</span><span class="arrow">→</span>
+    </button>
   </div>
 
   <div class="caption">
     <div class="t">骑楼 · 三维模型</div>
-    <div class="m">点击模型进入浮雕档案</div>
+    <div class="m">点击模型或黄色区域进入浮雕档案</div>
   </div>
-
-  <a class="enter" id="enterBtn" href="relief.html">
-    <span>进入浮雕档案</span><span class="arrow">→</span>
-  </a>
 </main>
 
 <footer>
@@ -216,52 +241,42 @@
 
 <script>
 (function () {
-  var body = document.body;
   var leaving = false;
 
-  // 淡出 + 立即跳转：0.28s 过渡只负责视觉，不再人为等待
-  function enter(e) {
-    if (e) e.preventDefault();
+  // 直接跳转，不做淡出等待
+  function enter() {
     if (leaving) return;
     leaving = true;
-    body.classList.add("leaving");
-    window.setTimeout(function () { window.location.href = "relief.html"; }, 120);
+    window.location.href = "relief.html";
   }
 
   var model = document.getElementById("qilou");
-  var btn = document.getElementById("enterBtn");
+  var band = document.getElementById("enterBand");
 
-  if (model) {
-    model.addEventListener("click", enter);
-    model.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") enter(e);
-    });
-    model.tabIndex = 0;
-    model.setAttribute("role", "link");
-    model.setAttribute("aria-label", "进入浮雕档案");
-  }
-  if (btn) btn.addEventListener("click", enter);
+  if (model) model.addEventListener("click", enter);
+  if (band) band.addEventListener("click", enter);
 
-  // 预取次级页，减少点击后的白屏时间
-  function prefetch(href, as) {
+  // 预取次级页的关键资源，点击后即刻可用
+  function prefetch(href) {
     var l = document.createElement("link");
     l.rel = "prefetch";
     l.href = href;
-    if (as) l.as = as;
     document.head.appendChild(l);
   }
   function warm() {
     prefetch("relief.html");
     prefetch("gallery-config.json");
-    prefetch("relief-01/card-config.json");
-    prefetch("relief-01/card-original-v2.webp");
-    prefetch("relief-02/card-original-v2.webp");
+    for (var i = 1; i <= 8; i++) {
+      var n = i < 10 ? "0" + i : "" + i;
+      prefetch("relief-" + n + "/card-config.json");
+      if (i <= 3) prefetch("relief-" + n + "/card-original-v2.webp");
+    }
     prefetch("cursor-lantern-frames.png");
   }
   if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(warm, { timeout: 2500 });
+    window.requestIdleCallback(warm, { timeout: 1500 });
   } else {
-    window.setTimeout(warm, 1200);
+    window.setTimeout(warm, 800);
   }
 })();
 </script>

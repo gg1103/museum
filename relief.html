@@ -309,7 +309,7 @@
 
 <div class="candle-zone">
   <span class="candle-ambient"></span>
-  <img class="lantern-sconce" src="lantern-sconce.png" alt="" aria-hidden="true">
+  <img class="lantern-sconce" src="lantern-sconce.webp" alt="" aria-hidden="true" onerror="this.style.display='none'">
 </div>
 
 <div id="stage"><div id="strip"></div></div>
@@ -373,16 +373,16 @@ const $ = id => document.getElementById(id);
 
 /* ---------------- 配置与素材载入 ---------------- */
 async function fetchJSON(url) {
-  const r = await fetch(url, { cache: "no-store" });
+  const r = await fetch(url);
   if (!r.ok) throw new Error(url + " → HTTP " + r.status);
   return r.json();
 }
 async function assetExists(url) {
   try {
-    const head = await fetch(url, { method: "HEAD", cache: "no-store" });
+    const head = await fetch(url, { method: "HEAD" });
     if (head.ok) return true;
     if (head.status !== 405 && head.status !== 501) return false;
-    const get = await fetch(url, { method: "GET", cache: "no-store" });
+    const get = await fetch(url, { method: "GET" });
     return get.ok;
   }
   catch (_) { return false; }
@@ -568,10 +568,14 @@ function createCardRenderer(canvas, cfg, images) {
   /* ---- 2. 卡片清单：校验素材完整性，缺文件则列出并跳过 ---- */
   const skipped = [];
   const cards = [];
-  for (const id of G.order) {
-    let cfg = null;
-    try { cfg = await fetchJSON(id + "/card-config.json"); }
-    catch (_) { skipped.push(id + " (missing card-config.json)"); continue; }
+  // 并行加载：8 份配置 + 32 个资源校验同时发起，避免 40 次串行往返
+  const cfgList = await Promise.all(
+    G.order.map(id => fetchJSON(id + "/card-config.json").catch(() => null))
+  );
+  const slots = new Array(G.order.length).fill(null);
+  await Promise.all(G.order.map(async (id, idx) => {
+    const cfg = cfgList[idx];
+    if (!cfg) { skipped.push(id + " (missing card-config.json)"); return; }
     const merged = { ...cfg,
       lighting: { ...CARD_RENDER_DEFAULTS.lighting, ...(cfg.lighting || {}) },
       parallax: { ...CARD_RENDER_DEFAULTS.parallax, ...(cfg.parallax || {}) },
@@ -579,14 +583,16 @@ function createCardRenderer(canvas, cfg, images) {
       tilt:     { ...CARD_RENDER_DEFAULTS.tilt,     ...(cfg.tilt     || {}) },
       render:   { ...CARD_RENDER_DEFAULTS.render,   ...(cfg.render   || {}) } };
     const need = ["albedo","normal","roughness","height"].map(k => [k, cfg.assets && cfg.assets[k]]);
+    const present = await Promise.all(need.map(([k, f]) => f ? assetExists(id + "/" + f) : Promise.resolve(false)));
     const missing = [];
-    for (const [k, f] of need) {
-      if (!f) { missing.push(k + " not configured"); continue; }
-      if (!(await assetExists(id + "/" + f))) missing.push(f);
-    }
-    if (missing.length) { skipped.push(id + " (missing " + missing.join(", ") + ")"); continue; }
-    cards.push({ id, cfg: merged, aspect: 2/3, el: null, img: null, w: 0, x: 0 });
-  }
+    need.forEach(([k, f], i) => {
+      if (!f) { missing.push(k + " not configured"); return; }
+      if (!present[i]) missing.push(f);
+    });
+    if (missing.length) { skipped.push(id + " (missing " + missing.join(", ") + ")"); return; }
+    slots[idx] = { id, cfg: merged, aspect: 2/3, el: null, img: null, w: 0, x: 0 };
+  }));
+  for (const s of slots) if (s) cards.push(s);
   if (skipped.length) console.warn("[Gallery] Skipped incomplete cards:\n - " + skipped.join("\n - "));
   if (!cards.length) { $("hint").textContent = "No displayable cards"; return; }
 
