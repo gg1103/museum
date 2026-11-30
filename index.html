@@ -88,14 +88,13 @@
     position: relative;
     width: min(82vw, 1000px);
     height: min(62vh, 600px);
-    perspective: 1400px;
-    perspective-origin: 50% 50%;
   }
   /* 跟随鼠标的立体倾斜，参数与原浮雕页一致 */
   .tilt {
     position: absolute; inset: 0;
-    transform-style: preserve-3d;
     will-change: transform;
+    transform: perspective(1400px);
+    transform-style: preserve-3d;
   }
   #qilou {
     width: 100%; height: 100%;
@@ -206,7 +205,7 @@
         src="beihai1.glb"
         alt="骑楼三维模型"
         disable-zoom
-        camera-orbit="24deg 80deg 132%"
+        camera-orbit="90deg 82deg 130%"
         field-of-view="30deg"
         environment-image="neutral"
         tone-mapping="neutral"
@@ -245,33 +244,35 @@
   var band = document.getElementById("enterBand");
   if (band) band.addEventListener("click", enter);
 
-  /* ---- 鼠标跟随倾斜：沿用浮雕页参数 ---- */
-  var TILT = { perspective: 1400, maxDeg: 4.2, swayDeg: 1.3, swaySpeed: 0.5, ease: 0.2 };
+  /* ---- 鼠标跟随倾斜：位移 + 旋转 ---- */
   var tiltEl = document.getElementById("tilt");
-  var stage = document.getElementById("stage");
-  var tx = 0, ty = 0, rx = 0, ry = 0;
-  var lastMove = -1e9;
+  var TILT = { perspective: 1400, maxDeg: 7, swayDeg: 1.6, swaySpeed: 0.55, ease: 0.12 };
+  var tx = 0, ty = 0, rx = 0, ry = 0, lastMove = -1e9;
 
-  window.addEventListener("pointermove", function (e) {
-    tx = (e.clientX / window.innerWidth - 0.5) * 2;
-    ty = (e.clientY / window.innerHeight - 0.5) * 2;
+  document.addEventListener("pointermove", function (e) {
+    ty = (e.clientX / window.innerWidth - 0.5) * 2;
+    tx = (e.clientY / window.innerHeight - 0.5) * 2;
     lastMove = performance.now();
   }, { passive: true });
 
-  function frame(now) {
-    var gx = tx, gy = ty;
-    if (now - lastMove > 2500) {          // 静止时轻微呼吸摆动
-      gx += Math.sin(now / 1000 * TILT.swaySpeed) * (TILT.swayDeg / TILT.maxDeg);
-      gy += Math.cos(now / 1000 * TILT.swaySpeed * 0.83) * (TILT.swayDeg / TILT.maxDeg);
+  function tick(now) {
+    var gy = ty, gx = tx;
+    if (now - lastMove > 2600) {
+      gy += Math.sin(now / 1000 * TILT.swaySpeed) * (TILT.swayDeg / TILT.maxDeg);
+      gx += Math.cos(now / 1000 * TILT.swaySpeed * 0.8) * (TILT.swayDeg / TILT.maxDeg) * 0.6;
     }
-    var tRY = gx * TILT.maxDeg;
-    var tRX = -gy * TILT.maxDeg;
-    rx += (tRX - rx) * TILT.ease;
-    ry += (tRY - ry) * TILT.ease;
-    if (tiltEl) tiltEl.style.transform = "rotateX(" + rx.toFixed(3) + "deg) rotateY(" + ry.toFixed(3) + "deg)";
-    requestAnimationFrame(frame);
+    var targetRY = gy * TILT.maxDeg;
+    var targetRX = -gx * TILT.maxDeg;
+    ry += (targetRY - ry) * TILT.ease;
+    rx += (targetRX - rx) * TILT.ease;
+    if (tiltEl) {
+      tiltEl.style.transform =
+        "perspective(" + TILT.perspective + "px) rotateX(" + rx.toFixed(2) +
+        "deg) rotateY(" + ry.toFixed(2) + "deg)";
+    }
+    requestAnimationFrame(tick);
   }
-  requestAnimationFrame(frame);
+  requestAnimationFrame(tick);
 
   /* ---- 预取次级页 ---- */
   function prefetch(href) {
