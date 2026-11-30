@@ -159,22 +159,22 @@
   /* 24 帧雪碧图光标：纯 CSS 播放，不占 WebGL、不跑 JS 循环 */
   #lbCursor {
     position: fixed; left: 0; top: 0;
-    width: 66px; height: 126px;
-    margin-left: -33px; margin-top: -76px;
+    width: 53px; height: 101px;
+    margin-left: -26px; margin-top: -61px;
     pointer-events: none;
     z-index: 60;
     display: none;
     background-image: url(cursor-lantern-frames.png);
     background-repeat: no-repeat;
-    background-size: 1584px 126px;
-    animation: lantern-frames 1.4s steps(24) infinite;
+    background-size: 1272px 101px;
+    animation: lantern-frames 4s steps(24) infinite;
     will-change: transform;
   }
   #lightbox.on #lbCursor.is-ready { display: block; }
   #lbCursor.is-hidden { display: none !important; }
   @keyframes lantern-frames {
     from { background-position: 0 0; }
-    to   { background-position: -1584px 0; }
+    to   { background-position: -1272px 0; }
   }
   @media (max-width: 700px) {
     #lbCursor { display: none !important; }
