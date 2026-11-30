@@ -64,6 +64,24 @@
     filter: blur(64px);
     animation: breathe 5.088s ease-in-out infinite;
   }
+  /* ---------- 漂浮光点 ---------- */
+  #particles {
+    position: fixed; top: 7%; left: 50%; z-index: 8;
+    width: min(68vw, 1080px); height: 62vh;
+    transform: translateX(-50%); pointer-events: none;
+  }
+  #particles span {
+    position: absolute; top: var(--particle-y); left: var(--particle-x);
+    width: var(--particle-size); height: var(--particle-size); border-radius: 50%;
+    background: #ffd98a;
+    box-shadow: 0 0 12px 3px rgba(244,186,82,0.52), 0 0 24px rgba(198,116,24,0.18);
+    animation: particle-drift var(--particle-duration) cubic-bezier(0.45,0.02,0.55,0.98)
+      var(--particle-delay) infinite alternate;
+  }
+  @keyframes particle-drift {
+    from { opacity: 0.2; transform: translate3d(-7px,7px,0) scale(0.72); }
+    to   { opacity: 0.92; transform: translate3d(12px,-14px,0) scale(1.25); }
+  }
   .lantern-sconce {
     position: relative; width: 100%; height: 100%; object-fit: contain; display: block;
     opacity: 0.92;
@@ -192,6 +210,8 @@
   <div class="about">关于</div>
 </header>
 
+<div id="particles" aria-hidden="true"></div>
+
 <div class="candle-zone">
   <span class="candle-ambient"></span>
   <img class="lantern-sconce" src="lantern-sconce.webp" alt="" aria-hidden="true" onerror="this.style.display='none'">
@@ -205,7 +225,7 @@
         src="beihai1.glb"
         alt="骑楼三维模型"
         disable-zoom
-        camera-orbit="90deg 82deg 130%"
+        camera-orbit="90deg 82deg 108%"
         field-of-view="30deg"
         environment-image="neutral"
         tone-mapping="neutral"
@@ -244,9 +264,33 @@
   var band = document.getElementById("enterBand");
   if (band) band.addEventListener("click", enter);
 
+  /* 从浮雕页返回时（浏览器缓存恢复），必须解除跳转锁，否则再次点击无效 */
+  window.addEventListener("pageshow", function () { leaving = false; });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) leaving = false;
+  });
+
+  /* 漂浮光点 */
+  (function makeParticles() {
+    var box = document.getElementById("particles");
+    if (!box) return;
+    var count = window.innerWidth < 700 ? 18 : 34;
+    for (var i = 0; i < count; i++) {
+      var s = document.createElement("span");
+      var x = 18 + ((i * 37) % 65);
+      var y = i < 10 ? 4 + ((i * 17) % 24) : 30 + (((i - 10) * 23) % 51);
+      var size = 1.4 + (i % 4) * 0.62;
+      var delay = -((i * 0.31) % 3.8);
+      var duration = 3 + (i % 5) * 0.45;
+      s.style.cssText = "--particle-x:" + x + "%;--particle-y:" + y + "%;--particle-size:" + size +
+        "px;--particle-delay:" + delay + "s;--particle-duration:" + duration + "s;";
+      box.appendChild(s);
+    }
+  })();
+
   /* ---- 鼠标跟随倾斜：位移 + 旋转 ---- */
   var tiltEl = document.getElementById("tilt");
-  var TILT = { perspective: 1400, maxDeg: 7, swayDeg: 1.6, swaySpeed: 0.55, ease: 0.12 };
+  var TILT = { perspective: 1400, maxDeg: 12, swayDeg: 1.6, swaySpeed: 0.55, ease: 0.12 };
   var tx = 0, ty = 0, rx = 0, ry = 0, lastMove = -1e9;
 
   document.addEventListener("pointermove", function (e) {
