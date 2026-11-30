@@ -91,7 +91,7 @@
   /* 顶部中央：烛光 + 两侧小字 */
   .candle-zone {
     position: fixed; top: 0; left: 50%; transform: translateX(-50%);
-    width: 142px; height: 142px; z-index: 7; pointer-events: none;
+    width: 230px; height: 230px; z-index: 7; pointer-events: none;
     display: flex; align-items: flex-start; justify-content: center;
     isolation: isolate;
   }
@@ -159,11 +159,18 @@
       var(--particle-delay) infinite alternate;
   }
   .lantern-sconce {
-    position: relative; width: 100%; height: 100%; object-fit: contain; display: block;
+    position: relative; width: 142px; height: 142px; object-fit: contain; display: block;
+    margin: 0 auto;
+    animation: lantern-flicker 4s ease-in-out infinite;
     opacity: 0.92;
     -webkit-mask-image: radial-gradient(ellipse 72% 66% at 50% 44%, #000 58%, rgba(0,0,0,0.9) 74%, transparent 100%);
     mask-image: radial-gradient(ellipse 72% 66% at 50% 44%, #000 58%, rgba(0,0,0,0.9) 74%, transparent 100%);
     filter: drop-shadow(0 0 26px rgba(214, 146, 62, 0.28));
+  }
+  @keyframes lantern-flicker {
+    0%, 100% { opacity: 0.86; transform: translate3d(-1px, 0, 0) scale(0.994); }
+    45%      { opacity: 0.97; transform: translate3d(1px, -1px, 0) scale(1.006); }
+    70%      { opacity: 0.9;  transform: translate3d(0, 0, 0) scale(1.0); }
   }
   @keyframes candle-ambient-breathe {
     0%, 100% { opacity: 0.72; transform: translate3d(-2px,1px,0) scale(0.98); }
@@ -190,11 +197,15 @@
     pointer-events: none;
     z-index: 60;
     display: none;
-    background-image: url(cursor-lantern-frames.png);
+    background-image: url(cursor-lantern-still.png);
     background-repeat: no-repeat;
-    background-size: 1272px 101px;
-    animation: lantern-frames 4s steps(24) infinite;
-    will-change: transform;
+    background-size: 53px 101px;
+    animation: cursor-breathe 4s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+  @keyframes cursor-breathe {
+    0%, 100% { opacity: 0.9; transform: translate3d(0,0,0); }
+    50%      { opacity: 1;   transform: translate3d(0,-1px,0); }
   }
   #lightbox.on #lbCursor.is-ready { display: block; }
   #lbCursor.is-hidden { display: none !important; }

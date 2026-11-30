@@ -47,7 +47,7 @@
   /* ---------- 煤油灯（比原来小 15%） ---------- */
   .candle-zone {
     position: fixed; top: 0; left: 50%; transform: translateX(-50%);
-    width: 142px; height: 142px; z-index: 7; pointer-events: none;
+    width: 230px; height: 230px; z-index: 7; pointer-events: none;
     display: flex; align-items: flex-start; justify-content: center;
     isolation: isolate;
   }
@@ -83,11 +83,18 @@
     to   { opacity: 0.92; transform: translate3d(12px,-14px,0) scale(1.25); }
   }
   .lantern-sconce {
-    position: relative; width: 100%; height: 100%; object-fit: contain; display: block;
+    position: relative; width: 142px; height: 142px; object-fit: contain; display: block;
+    margin: 0 auto;
+    animation: lantern-flicker 4s ease-in-out infinite;
     opacity: 0.92;
     -webkit-mask-image: radial-gradient(ellipse 72% 66% at 50% 44%, #000 58%, rgba(0,0,0,0.9) 74%, transparent 100%);
     mask-image: radial-gradient(ellipse 72% 66% at 50% 44%, #000 58%, rgba(0,0,0,0.9) 74%, transparent 100%);
     filter: drop-shadow(0 0 26px rgba(214, 146, 62, 0.28));
+  }
+  @keyframes lantern-flicker {
+    0%, 100% { opacity: 0.86; transform: translate3d(-1px, 0, 0) scale(0.994); }
+    45%      { opacity: 0.97; transform: translate3d(1px, -1px, 0) scale(1.006); }
+    70%      { opacity: 0.9;  transform: translate3d(0, 0, 0) scale(1.0); }
   }
   @keyframes breathe {
     0%, 100% { opacity: 0.72; transform: translate3d(-2px,1px,0) scale(0.98); }
