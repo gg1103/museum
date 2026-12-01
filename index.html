@@ -199,6 +199,20 @@
     opacity: 0; transition: opacity 0.35s ease;
   }
   .slot.is-front .label { opacity: 0; }
+  .slot.is-loading::after {
+    content: "";
+    position: absolute; left: 50%; bottom: 8%;
+    width: 6px; height: 6px; margin-left: -3px;
+    border-radius: 50%;
+    background: rgba(255, 214, 150, 0.85);
+    box-shadow: 0 0 12px 3px rgba(240, 180, 90, 0.5);
+    animation: loading-pulse 1.1s ease-in-out infinite;
+  }
+  @keyframes loading-pulse {
+    0%, 100% { opacity: 0.25; transform: scale(0.8); }
+    50%      { opacity: 1;    transform: scale(1.15); }
+  }
+
 
   .slot.is-empty {
     width: 200px; height: 300px; margin-left: -100px; margin-top: -300px;
@@ -293,15 +307,25 @@
     window.location.href = "relief.html";
     window.setTimeout(function () { leaving = false; }, 1600);
   }
-  window.addEventListener("pageshow", function () { leaving = false; });
+  window.addEventListener("pageshow", function (e) {
+    leaving = false;
+    if (!e.persisted) return;
+    nodes.forEach(function (el) {
+      if (el._mv) {
+        el._mv.setAttribute("camera-orbit", DEFAULT_ORBIT);
+        el._mv.setAttribute("camera-target", "auto auto auto");
+      }
+    });
+    layout();
+  });
 
   /* ---------------- 数据 ---------------- */
   var ITEMS = [
-    { name: "骑楼一", glb: "qilou-1.glb" },
-    { name: "骑楼二", glb: "qilou-2.glb" },
-    { name: "骑楼四", glb: "qilou-4.glb" },
-    { name: "骑楼三", glb: "qilou-3f.glb" },
-    { name: "骑楼五", glb: "qilou-5.glb" }
+    { name: "骑楼一", glb: "ff1.glb" },
+    { name: "骑楼二", glb: "ff2.glb" },
+    { name: "骑楼三", glb: "ff3.glb" },
+    { name: "骑楼四", glb: "ff4.glb" },
+    { name: "骑楼五", glb: "ff5.glb" }
   ];
 
   var ring = document.getElementById("ring");
@@ -327,6 +351,8 @@
       mv.setAttribute("alt", it.name);
       mv.setAttribute("interaction-prompt", "none");
       mv.setAttribute("disable-zoom", "");
+      mv.setAttribute("disable-pan", "");
+      mv.setAttribute("camera-target", "auto auto auto");
       mv.setAttribute("environment-image", "neutral");
       mv.setAttribute("tone-mapping", "neutral");
       mv.setAttribute("exposure", "1.05");
@@ -340,6 +366,8 @@
       el.appendChild(mv);
       el._mv = mv;
       el._glb = it.glb;
+      mv.addEventListener("load", function () { el.classList.remove("is-loading"); });
+      mv.addEventListener("error", function () { el.classList.remove("is-loading"); });
 
       var lb = document.createElement("span");
       lb.className = "label";
@@ -373,7 +401,8 @@
 
     el.addEventListener("pointerup", function () {
       if (el._mv) el._mv.style.cursor = "";
-      if (!moved && index === active) enter();
+      if (!moved && index === active) { enter(); return; }
+      requestAnimationFrame(layout);   // 拖拽结束后重新校准位置
     });
   }
 
@@ -413,6 +442,7 @@
         // 只有靠近前景的两座才立刻加载，其余稍后空闲时加载
         if (depth <= 1 && !el._mv.getAttribute("src")) {
           el._mv.setAttribute("src", el._glb);
+          el.classList.add("is-loading");
         }
         if (depth < 0.01) {
           el._mv.setAttribute("camera-controls", "");
@@ -420,7 +450,9 @@
         } else {
           el._mv.removeAttribute("camera-controls");
           el._mv.style.pointerEvents = "none";
-          el._mv.setAttribute("camera-orbit", DEFAULT_ORBIT);   // 离开前景即复位
+          // 离开前景：角度与平移都复位，否则模型会在框内偏移
+          el._mv.setAttribute("camera-orbit", DEFAULT_ORBIT);
+          el._mv.setAttribute("camera-target", "auto auto auto");
         }
       }
     });
@@ -458,7 +490,10 @@
     function step() {
       var el = queue.shift();
       if (!el) return;
-      if (!el._mv.getAttribute("src")) el._mv.setAttribute("src", el._glb);
+      if (!el._mv.getAttribute("src")) {
+        el._mv.setAttribute("src", el._glb);
+        el.classList.add("is-loading");
+      }
       timer = window.setTimeout(step, 900);
     }
   })();
