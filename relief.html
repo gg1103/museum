@@ -197,7 +197,7 @@
     width: 53px; height: 101px;
     margin-left: -26px; margin-top: -61px;
     pointer-events: none;
-    z-index: 60;
+    z-index: 9999;
     display: none;
     background-image: var(--lantern-cursor);
     background-repeat: no-repeat;
@@ -206,10 +206,10 @@
     will-change: transform, opacity;
   }
   @keyframes cursor-breathe {
-    0%, 100% { opacity: 0.9; transform: translate3d(0,0,0); }
-    50%      { opacity: 1;   transform: translate3d(0,-1px,0); }
+    0%, 100% { opacity: 0.88; }
+    50%      { opacity: 1; }
   }
-  #lightbox.on #lbCursor.is-ready { display: block; }
+  body.cursor-on #lbCursor.is-ready { display: block; }
   #lbCursor.is-hidden { display: none !important; }
   @keyframes lantern-frames {
     from { background-position: 0 0; }
@@ -354,7 +354,6 @@
   <button class="lb-btn" id="lbClose" aria-label="Close card">✕</button>
   <div id="lbTitle"><div class="t" id="lbTitleText"></div><div class="m"></div></div>
   <div id="lbNotice" hidden></div>
-  <div id="lbCursor" aria-hidden="true"></div>
 </div>
 
 <script>
@@ -962,6 +961,7 @@ function createCardRenderer(canvas, cfg, images) {
     lb.setAttribute("aria-hidden", "false");
     stage.inert = true;
     lb.classList.add("on");
+    document.body.classList.add("cursor-on");
     $("lbClose").focus({ preventScroll: true });
     lbImg.src = cards[i].id + "/" + cards[i].cfg.assets.albedo;
     lbCanvas.style.display = "none";
@@ -987,6 +987,8 @@ function createCardRenderer(canvas, cfg, images) {
     const target = cards[lbIdx].img.getBoundingClientRect();
     const finish = () => {
       lb.classList.remove("on");
+      document.body.classList.remove("cursor-on");
+      document.body.classList.remove("custom-cursor");
       lb.setAttribute("aria-hidden", "true");
       if (lbCursorEl) lbCursorEl.classList.remove("is-ready");
       document.body.classList.remove("custom-cursor");
@@ -1187,5 +1189,7 @@ function createCardRenderer(canvas, cfg, images) {
   }
 })();
 </script>
+<div id="lbCursor" aria-hidden="true"></div>
+
 </body>
 </html>
